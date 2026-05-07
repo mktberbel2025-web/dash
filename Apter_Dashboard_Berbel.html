@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard | Grupo Berbel | An&aacute;lise Cont&aacute;bil 2025</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
+<style>
+:root{--pri:#741e22;--pri-l:#944048;--pri-10:#f3e7e8;--sec:#e69736;--sec-l:#edb56a;--sec-10:#fdf3e4;--apo:#58585b;--apo-l:#7a7a7d;--apo-10:#f0f0f0;--dark:#222;--white:#fff;--green:#1a7a3a;--green-10:#e6f4ec;--danger:#c41e2a;--danger-10:#fce8ea;--radius:10px;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Roboto',sans-serif;background:#f5f5f5;color:var(--dark);font-size:14px;}
+.topbar{position:fixed;top:0;left:0;right:0;z-index:200;background:var(--pri);color:#fff;display:flex;align-items:center;height:52px;padding:0 24px;box-shadow:0 2px 10px rgba(0,0,0,.15);}
+.topbar .logo{height:28px;margin-right:12px;filter:brightness(0) invert(1);}
+.topbar .sep{width:1px;height:28px;background:rgba(255,255,255,.25);margin:0 12px;}
+.topbar .title{font-size:13px;font-weight:300;opacity:.85;flex:1;}
+.topbar .nav-btns{display:flex;align-items:center;gap:6px;}
+.topbar button{background:rgba(255,255,255,.12);border:none;color:#fff;padding:5px 12px;border-radius:4px;cursor:pointer;font:500 12px/1 'Roboto',sans-serif;transition:.2s;}
+.topbar button:hover{background:rgba(255,255,255,.25);}
+.topbar .cnt{font-size:12px;min-width:50px;text-align:center;opacity:.8;}
+.menu-btn{font-size:18px;cursor:pointer;margin-right:12px;opacity:.7;transition:.2s;}
+.menu-btn:hover{opacity:1;}
+.sidebar{position:fixed;top:52px;left:-260px;width:260px;height:calc(100vh - 52px);background:var(--white);z-index:150;box-shadow:2px 0 12px rgba(0,0,0,.1);transition:left .3s;overflow-y:auto;padding:16px 0;}
+.sidebar.open{left:0;}
+.sidebar a{display:block;padding:8px 20px;font-size:12px;color:var(--apo);text-decoration:none;border-left:3px solid transparent;transition:.15s;cursor:pointer;}
+.sidebar a:hover,.sidebar a.active{background:var(--pri-10);color:var(--pri);border-left-color:var(--pri);}
+.sidebar .sh{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--apo-l);padding:12px 20px 4px;font-weight:700;}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.3);z-index:140;display:none;}
+.overlay.show{display:block;}
+.slide-wrap{padding-top:60px;}
+.slide{display:none;max-width:1280px;margin:0 auto;padding:16px 28px 40px;min-height:calc(100vh - 60px);animation:fadeIn .25s;}
+.slide.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.st{font-size:22px;font-weight:900;color:var(--pri);border-bottom:3px solid var(--sec);display:inline-block;padding-bottom:5px;margin-bottom:3px;}
+.ss{color:var(--apo-l);font-size:11px;margin-bottom:14px;margin-top:2px;}
+.kpi-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:12px;}
+.kpi-grid.g4{grid-template-columns:repeat(4,1fr);}
+.kpi{background:#fff;border-radius:var(--radius);padding:12px;border-left:4px solid var(--apo-10);box-shadow:0 1px 4px rgba(0,0,0,.05);transition:.2s;}
+.kpi:hover{box-shadow:0 4px 12px rgba(0,0,0,.08);transform:translateY(-1px);}
+.kpi.pos{border-left-color:var(--green)}.kpi.neg{border-left-color:var(--danger)}.kpi.hl{border-left-color:var(--sec)}
+.kpi-lb{font-size:9px;text-transform:uppercase;letter-spacing:.6px;color:var(--apo-l);font-weight:500;}
+.kpi-val{font-size:22px;font-weight:900;margin:2px 0;}
+.kpi-sub{font-size:10px;color:var(--apo-l);}
+.badge{display:inline-block;font-size:9px;font-weight:700;padding:1px 6px;border-radius:10px;margin-top:2px;}
+.bg-r{background:var(--danger-10);color:var(--danger)}.bg-g{background:var(--green-10);color:var(--green)}.bg-o{background:var(--sec-10);color:var(--sec)}
+.dt{width:100%;border-collapse:collapse;font-size:12px;background:#fff;border-radius:var(--radius);overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.05);}
+.dt th{background:var(--pri);color:#fff;padding:8px 10px;text-align:right;font-weight:500;font-size:10px;text-transform:uppercase;letter-spacing:.4px;}
+.dt th:first-child{text-align:left;}
+.dt td{padding:6px 10px;text-align:right;border-bottom:1px solid #f0f0f0;}
+.dt td:first-child{text-align:left;font-weight:500;}
+.dt tr:hover{background:#fafafa;}
+.dt .tr-tot{background:var(--apo-10);font-weight:700;}
+.dt .tr-sub{background:#f9f9f9;font-weight:600;}
+.dt td.empty{color:#bbb;font-style:italic;}
+.neg-c{color:var(--danger)}.pos-c{color:var(--green)}
+.pnl{background:#fff;border-radius:var(--radius);padding:14px;box-shadow:0 1px 4px rgba(0,0,0,.05);margin-bottom:10px;}
+.pnl-t{font-size:11px;font-weight:700;color:var(--pri);text-transform:uppercase;letter-spacing:.4px;margin-bottom:8px;}
+.tabs{display:flex;gap:2px;margin-bottom:14px;}
+.tab-btn{padding:7px 18px;border:none;background:var(--apo-10);color:var(--apo);font:500 12px/1 'Roboto',sans-serif;cursor:pointer;border-radius:6px 6px 0 0;transition:.2s;}
+.tab-btn.active{background:var(--pri);color:#fff;}
+.tab-content{display:none;}.tab-content.active{display:block;}
+.g2{display:grid;grid-template-columns:calc(50% - 6px) calc(50% - 6px);gap:12px;}
+.g3{display:grid;grid-template-columns:calc(33.333% - 8px) calc(33.333% - 8px) calc(33.333% - 8px);gap:12px;}
+.chart-wrap{position:relative;height:280px;background:#fff;border-radius:var(--radius);padding:12px;box-shadow:0 1px 4px rgba(0,0,0,.05);}
+.chart-wrap canvas{max-height:100%;}
+.alert{padding:10px 14px;border-radius:var(--radius);font-size:12px;margin-bottom:10px;border-left:4px solid;}
+.alert-o{background:var(--sec-10);border-color:var(--sec);}.alert-r{background:var(--danger-10);border-color:var(--danger);}.alert-g{background:var(--green-10);border-color:var(--green);}
+.alert strong{color:var(--dark);}
+.finding{background:#fff;border-radius:var(--radius);padding:12px 14px;box-shadow:0 1px 4px rgba(0,0,0,.05);border-left:4px solid var(--apo-10);margin-bottom:8px;}
+.finding.atencao{border-left-color:var(--danger);}
+.finding.observacao{border-left-color:var(--sec);}
+.finding.positivo{border-left-color:var(--green);}
+.finding.neutro{border-left-color:var(--pri-l);}
+.finding .ftag{font-size:9px;text-transform:uppercase;letter-spacing:.5px;font-weight:700;margin-bottom:4px;display:inline-block;padding:2px 6px;border-radius:10px;}
+.finding.atencao .ftag{background:var(--danger-10);color:var(--danger);}
+.finding.observacao .ftag{background:var(--sec-10);color:var(--sec);}
+.finding.positivo .ftag{background:var(--green-10);color:var(--green);}
+.finding.neutro .ftag{background:var(--pri-10);color:var(--pri);}
+.finding h4{font-size:13px;color:var(--dark);margin:4px 0 4px;font-weight:700;}
+.finding p{font-size:11px;color:var(--apo);line-height:1.55;}
+.finding .fnum{font-size:18px;font-weight:900;color:var(--pri);margin-top:4px;}
+.finding.atencao .fnum{color:var(--danger);}
+.finding.positivo .fnum{color:var(--green);}
+.finding.observacao .fnum{color:var(--sec);}
+.scroll-table{max-height:520px;overflow-y:auto;border-radius:var(--radius);box-shadow:0 1px 4px rgba(0,0,0,.05);background:#fff;}
+.scroll-table .dt{box-shadow:none;border-radius:0;}
+.scroll-table .dt thead th{position:sticky;top:0;z-index:5;}
+@media print{.topbar,.sidebar,.overlay,.menu-btn{display:none!important;}.slide-wrap{padding-top:0;}.slide{display:block!important;page-break-after:always;min-height:auto;padding:16px;}.chart-wrap{height:220px;}body{background:#fff;}}
+@media(max-width:768px){.g2{grid-template-columns:1fr;}.g3{grid-template-columns:1fr;}.kpi-grid,.kpi-grid.g4{grid-template-columns:repeat(2,1fr);}.slide{padding:12px;}}
+</style>
+</head>
+<body>
+<nav class="topbar">
+<span class="menu-btn" onclick="toggleMenu()">&#9776;</span>
+<img class="logo" src="https://www.apter.com.br/images/logo-apter-cor.png" alt="Apter" onerror="this.style.display='none'">
+<div class="sep"></div>
+<div class="title">Grupo Berbel - An&aacute;lise Cont&aacute;bil 2025 - Diagn&oacute;stico em Governan&ccedil;a</div>
+<div class="nav-btns">
+<button onclick="prev()">&#9664;</button>
+<span class="cnt" id="cnt">1/9</span>
+<button onclick="next()">&#9654;</button>
+</div>
+</nav>
+<div class="overlay" id="overlay" onclick="toggleMenu()"></div>
+<aside class="sidebar" id="sidebar">
+<div class="sh">Vis&atilde;o Geral</div>
+<a onclick="go(1)">Capa</a>
+<a onclick="go(2)">Indicadores Consolidados</a>
+<div class="sh">Empresas</div>
+<a onclick="go(3)">Tabela Comparativa</a>
+<a onclick="go(4)">Faturamento Mensal</a>
+<div class="sh">Carteira &amp; Opera&ccedil;&atilde;o</div>
+<a onclick="go(5)">Vis&atilde;o Consolidada</a>
+<a onclick="go(6)">Tabela de Clientes</a>
+<div class="sh">Indicadores</div>
+<a onclick="go(7)">2024 vs 2025 / Waterfall</a>
+<a onclick="go(8)">Intercompanhia</a>
+<div class="sh">S&iacute;ntese</div>
+<a onclick="go(9)">Pontos de Aten&ccedil;&atilde;o</a>
+</aside>
+<div class="slide-wrap">
+
+<!-- ===================== SLIDE 1 - CAPA ===================== -->
+<section class="slide active" id="s1">
+<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:75vh;text-align:center;">
+<div style="display:flex;align-items:center;gap:32px;margin-bottom:48px;">
+<img src="https://www.apter.com.br/images/logo-apter-cor.png" alt="Apter" style="height:55px;" onerror="this.outerHTML='<span style=font-size:36px;font-weight:900;color:var(--pri)><span style=color:var(--sec)>a</span>pter</span>'">
+<div style="width:2px;height:48px;background:var(--apo-10);"></div>
+<span style="font-size:32px;font-weight:700;color:var(--apo);letter-spacing:.04em;">GRUPO BERBEL</span>
+</div>
+<div style="font-size:38px;font-weight:900;color:var(--dark);margin-bottom:6px;">Dashboard</div>
+<div style="font-size:18px;color:var(--apo);margin-bottom:2px;">An&aacute;lise Cont&aacute;bil &middot; Carteira &middot; Opera&ccedil;&atilde;o</div>
+<div style="font-size:16px;color:var(--sec);font-weight:700;margin-bottom:36px;">Exerc&iacute;cio 2025 &middot; Data-base 31/12/2025</div>
+<div style="font-size:12px;color:var(--apo-l);max-width:560px;line-height:1.6;">Diagn&oacute;stico em Governan&ccedil;a Corporativa elaborado pela Apter para o Grupo Berbel a partir de balancetes, balan&ccedil;os, DRE 2025, base de contratos e relat&oacute;rio de escopo operacional.</div>
+</div>
+</section>
+
+<!-- ===================== SLIDE 2 - INDICADORES CONSOLIDADOS ===================== -->
+<section class="slide" id="s2">
+<div class="st">Indicadores consolidados &middot; Grupo Berbel 2025</div>
+<div class="ss">S&iacute;ntese do desempenho do grupo no exerc&iacute;cio &bull; Comparativos vs 2024 quando dispon&iacute;veis &bull; Valores em R$ mil</div>
+
+<div class="kpi-grid g4">
+<div class="kpi hl"><div class="kpi-lb">Receita L&iacute;quida Consolidada</div><div class="kpi-val">57.007</div><div class="kpi-sub">2024 ~46.166 &bull; <span class="pos-c">+23,5%</span></div></div>
+<div class="kpi neg"><div class="kpi-lb">Resultado L&iacute;quido Grupo</div><div class="kpi-val">~1.420</div><div class="kpi-sub">2024 ~2.330</div><span class="badge bg-r">-39%</span></div>
+<div class="kpi neg"><div class="kpi-lb">Margem L&iacute;quida M&eacute;dia</div><div class="kpi-val">2,5%</div><div class="kpi-sub">2024 5,0%</div><span class="badge bg-r">-2,5pp</span></div>
+<div class="kpi"><div class="kpi-lb">Empresas com Lucro</div><div class="kpi-val">5/8</div><div class="kpi-sub">3 com preju&iacute;zo no exerc&iacute;cio</div><span class="badge bg-o">Aten&ccedil;&atilde;o</span></div>
+</div>
+
+<div class="g2" style="margin-top:8px;">
+<div class="chart-wrap" style="height:340px;"><canvas id="ch-receita"></canvas></div>
+<div class="chart-wrap" style="height:340px;"><canvas id="ch-donut"></canvas></div>
+</div>
+
+<div class="alert alert-o" style="margin-top:10px;"><strong>Concentra&ccedil;&atilde;o estrutural:</strong> Berbel Vigil&acirc;ncia e Berbel Servi&ccedil;os de Portaria respondem juntas por 95% da receita l&iacute;quida consolidada do grupo. Eventos adversos relevantes em qualquer das duas t&ecirc;m impacto material no consolidado.</div>
+</section>
+
+<!-- ===================== SLIDE 3 - TABELA COMPARATIVA EMPRESAS ===================== -->
+<section class="slide" id="s3">
+<div class="st">2025 &middot; Tabela comparativa por empresa</div>
+<div class="ss">Receita, lucro bruto, resultado l&iacute;quido e margens das oito empresas do grupo &bull; Valores em R$ mil &bull; Clique na linha para ver a DRE detalhada</div>
+
+<table class="dt" id="tab-empresas">
+<thead><tr>
+<th>Empresa</th>
+<th style="text-align:left;">Atividade</th>
+<th>Rec. L&iacute;q.</th>
+<th>Lucro Bruto</th>
+<th>% MB</th>
+<th>Result. L&iacute;q.</th>
+<th>% ML</th>
+<th style="text-align:center;">Status</th>
+</tr></thead>
+<tbody></tbody>
+</table>
+
+<div id="dre-detail" style="display:none;margin-top:14px;" class="pnl">
+<div id="dre-content"></div>
+</div>
+
+<div class="pnl" style="margin-top:14px;border-left:4px solid var(--danger);">
+<div class="pnl-t" style="color:var(--danger);">&#9888; Aspectos de aten&ccedil;&atilde;o</div>
+<ul style="font-size:12px;line-height:1.75;color:var(--apo);padding-left:20px;margin-top:6px;">
+<li><strong style="color:var(--dark);">Servi&ccedil;os de vigil&acirc;ncia representam 61% da receita com lucro praticamente zero.</strong> Berbel Vigil&acirc;ncia (R$ 31.454 mil de receita l&iacute;quida) entregou apenas R$ 98 mil de resultado l&iacute;quido em 2025, equivalente a margem de 0,3%. A frente que &eacute; o carro-chefe do grupo opera no limite de viabilidade econ&ocirc;mica.</li>
+<li><strong style="color:var(--dark);">Os resultados de Maria Lunna, Bunker Com&eacute;rcio e Clube de Tiro Bunker precisam ser ajustados pelo valor do aluguel dos im&oacute;veis.</strong> As tr&ecirc;s empresas operam em im&oacute;veis cuja despesa de aluguel n&atilde;o aparece consistentemente registrada em suas DREs. A apura&ccedil;&atilde;o de margem dessas empresas est&aacute; superestimada at&eacute; que esse custo seja alocado.</li>
+<li><strong style="color:var(--dark);">Servi&ccedil;os prestados entre empresas do grupo sem contrapartida de receita.</strong> Existem determinados servi&ccedil;os prestados por funcion&aacute;rios da Berbel Vigil&acirc;ncia e Berbel Servi&ccedil;os de Portaria para as demais empresas do grupo sem o correspondente registro de receita, resultando em distor&ccedil;&atilde;o das an&aacute;lises de desempenho econ&ocirc;mico e financeiro de ambos os lados: as duas empresas tomadoras absorvem custo de m&atilde;o de obra que n&atilde;o &eacute; seu, enquanto as demais operam com estrutura subsidiada n&atilde;o refletida em suas demonstra&ccedil;&otilde;es.</li>
+</ul>
+</div>
+</section>
+
+<!-- ===================== SLIDE 4 - FATURAMENTO MENSAL ===================== -->
+<section class="slide" id="s4">
+<div class="st">Receita L&iacute;quida mensal &middot; principais empresas do grupo</div>
+<div class="ss">Evolu&ccedil;&atilde;o m&ecirc;s a m&ecirc;s &middot; Janeiro a Setembro/2025 &bull; Frentes Vigil&acirc;ncia e Portaria respondem por 95% do faturamento &bull; R$ mil</div>
+
+<div class="alert alert-o" style="font-size:11px;"><strong>Per&iacute;odo da an&aacute;lise:</strong> os dados aqui apresentados foram extra&iacute;dos da Apura&ccedil;&atilde;o de Resultados 2025, que cont&eacute;m faturamento at&eacute; <strong>setembro/2025</strong>. Os meses de outubro a dezembro ainda n&atilde;o estavam apurados na fonte e foram desconsiderados. Valores referem-se &agrave; <strong>Receita L&iacute;quida</strong> (Receita Bruta menos Impostos Retidos e ISS Retido).</div>
+
+<div class="g2">
+<div class="chart-wrap" style="height:300px;"><div class="pnl-t">Berbel Vigil&acirc;ncia &middot; Receita L&iacute;quida</div><canvas id="ch-vig-mes"></canvas></div>
+<div class="chart-wrap" style="height:300px;"><div class="pnl-t">Berbel Servi&ccedil;os de Portaria &middot; Receita L&iacute;quida</div><canvas id="ch-port-mes"></canvas></div>
+</div>
+
+<div class="g2" style="margin-top:10px;">
+<div class="chart-wrap" style="height:240px;"><div class="pnl-t">GS Empreendimentos &middot; Receita L&iacute;quida</div><canvas id="ch-gs-mes"></canvas></div>
+<div class="chart-wrap" style="height:240px;"><div class="pnl-t">Maria Lunna Eventos &middot; Receita L&iacute;quida</div><canvas id="ch-lunna-mes"></canvas></div>
+</div>
+</section>
+
+<!-- ===================== SLIDE 5 - CARTEIRA VISÃO CONSOLIDADA ===================== -->
+<section class="slide" id="s5">
+<div class="st">Carteira de contratos &middot; vis&atilde;o consolidada</div>
+<div class="ss">Base de contratos ativos das frentes Vigil&acirc;ncia e Portaria &bull; Relat&oacute;rio de escopo extra&iacute;do em 01/04/2026 &bull; <strong>Excluindo o registro intercompanhia da Berbel Vigil&acirc;ncia (R$ 919 mil)</strong></div>
+
+<div class="alert alert-r"><strong>&#9888; Ponto de aten&ccedil;&atilde;o &middot; a investigar:</strong> O Arquivo apresentado traz a pr&oacute;pria <strong>Berbel Vigil&acirc;ncia</strong> como cliente de um contrato de R$ 919 mil/m&ecirc;s (123 efetivos alocados). Causa-raiz a ser apurada com a opera&ccedil;&atilde;o e a contabilidade: pode ser cadastro incorreto, opera&ccedil;&atilde;o intercompanhia n&atilde;o-formalizada, ou estrutura interna lan&ccedil;ada como contrato. Esse registro <strong>foi exclu&iacute;do</strong> da an&aacute;lise abaixo para n&atilde;o distorcer a leitura da carteira de terceiros.</div>
+
+<div class="kpi-grid g4">
+<div class="kpi hl"><div class="kpi-lb">Valor Mensal Contratado</div><div class="kpi-val">5.337</div><div class="kpi-sub">R$ mil/m&ecirc;s &middot; ~R$ 64 mi/ano</div></div>
+<div class="kpi"><div class="kpi-lb">Contratos Ativos</div><div class="kpi-val">80</div><div class="kpi-sub">Vig 35 &middot; Port 45</div></div>
+<div class="kpi"><div class="kpi-lb">Clientes Ativos</div><div class="kpi-val">50</div><div class="kpi-sub">M&uacute;ltiplos contratos em 23 clientes</div></div>
+<div class="kpi"><div class="kpi-lb">Postos Efetivos</div><div class="kpi-val">551</div><div class="kpi-sub">Vig 283 &middot; Port 268</div></div>
+</div>
+
+<div class="g2">
+<div class="chart-wrap" style="height:340px;"><div class="pnl-t">Top 15 clientes por valor mensal contratado</div><canvas id="ch-top-cli"></canvas></div>
+<div>
+<div class="chart-wrap" style="height:230px;"><div class="pnl-t">Distribui&ccedil;&atilde;o por faixa de valor</div><canvas id="ch-faixas"></canvas></div>
+<div class="alert alert-o" style="margin-top:6px;font-size:11px;"><strong>Concentra&ccedil;&atilde;o:</strong> 60% dos contratos abaixo de R$ 50 mil; apenas 7 contratos acima de R$ 200 mil concentram 43% do valor.</div>
+</div>
+</div>
+
+<div class="g2" style="margin-top:10px;">
+<div class="chart-wrap" style="height:240px;"><div class="pnl-t">Composi&ccedil;&atilde;o operacional por cargo</div><canvas id="ch-cargos"></canvas></div>
+<div class="chart-wrap" style="height:240px;"><div class="pnl-t">Distribui&ccedil;&atilde;o por turno</div><canvas id="ch-turnos"></canvas></div>
+</div>
+</section>
+
+<!-- ===================== SLIDE 6 - TABELA COMPLETA DE CLIENTES ===================== -->
+<section class="slide" id="s6">
+<div class="st">Tabela completa de clientes</div>
+<div class="ss">50 clientes com participa&ccedil;&atilde;o individual e acumulada &bull; Berbel Vigil&acirc;ncia (interco) exclu&iacute;da &bull; Valores em R$ mil/m&ecirc;s</div>
+
+<div class="alert alert-o"><strong>&#9888; Margem bruta por contrato n&atilde;o dispon&iacute;vel:</strong> O Grupo Berbel <strong>n&atilde;o disp&otilde;e atualmente de demonstrativo de custos por contrato</strong>. As colunas <em>Custo dos Servi&ccedil;os Prestados (CSP)</em> e <em>% Margem Bruta</em> est&atilde;o em branco e ser&atilde;o preenchidas quando a estrutura de custeio por contrato estiver implementada. Esta lacuna &eacute; um dos pontos centrais do diagn&oacute;stico (Bloco 05 &middot; Gest&atilde;o Econ&ocirc;mico-Financeira) e impede an&aacute;lise objetiva de lucratividade contratual.</div>
+
+<div class="scroll-table">
+<table class="dt" id="tab-clientes">
+<thead><tr>
+<th>#</th>
+<th>Cliente</th>
+<th>Qtd. Contr.</th>
+<th>Valor Mensal (R$)</th>
+<th>CSP (R$)</th>
+<th>% Margem Bruta</th>
+<th>Particip.</th>
+<th>% Acumulado</th>
+</tr></thead>
+<tbody></tbody>
+</table>
+</div>
+</section>
+
+<!-- ===================== SLIDE 7 - INDICADORES 2024 vs 2025 / WATERFALL ===================== -->
+<section class="slide" id="s7">
+<div class="st">Estrutura financeira &middot; 2024 vs 2025</div>
+<div class="ss">Comparativos para empresas com balan&ccedil;o fechado anual &bull; Decomposi&ccedil;&atilde;o do resultado da Berbel Vigil&acirc;ncia &bull; R$ mil</div>
+
+<div class="g2">
+<div class="chart-wrap" style="height:300px;"><div class="pnl-t">Receita L&iacute;quida &middot; 2024 vs 2025</div><canvas id="ch-comp-rec"></canvas></div>
+<div class="chart-wrap" style="height:300px;"><div class="pnl-t">Margem Bruta por empresa &middot; 2025 (% sobre receita l&iacute;quida)</div><canvas id="ch-mb"></canvas></div>
+</div>
+
+<div class="alert alert-o" style="margin-top:6px;font-size:11px;"><strong>Leitura sobre Margem Bruta:</strong> Maria Lunna e GS Empreendimentos aparecem com 100% de margem bruta porque suas DREs n&atilde;o cont&ecirc;m a linha de Custos preenchida (lucro bruto = receita l&iacute;quida). Esses valores devem ser interpretados com cautela.</div>
+
+<div class="chart-wrap" style="height:300px;margin-top:10px;"><div class="pnl-t">Resultado L&iacute;quido &middot; 2024 vs 2025</div><canvas id="ch-comp-luc"></canvas></div>
+
+<div class="chart-wrap" style="height:340px;margin-top:10px;"><div class="pnl-t">Berbel Vigil&acirc;ncia &middot; decomposi&ccedil;&atilde;o do resultado (2024 &rarr; 2025)</div><canvas id="ch-water"></canvas></div>
+
+<div class="alert alert-r" style="margin-top:10px;"><strong>Compress&atilde;o severa de margem no carro-chefe:</strong> Apesar do crescimento de 10,6% na receita, o resultado l&iacute;quido caiu de R$ 1.067 mil para R$ 98 mil (-91%). A queda concentra-se em duas frentes: press&atilde;o sobre o CSP (cresceu acima da receita) e expans&atilde;o de despesas gerais (de R$ 1.840 mil para R$ 2.567 mil, +39,5%).</div>
+</section>
+
+<!-- ===================== SLIDE 8 - INTERCOMPANHIA ===================== -->
+<section class="slide" id="s8">
+<div class="st">Opera&ccedil;&otilde;es intercompanhia</div>
+<div class="ss">Empr&eacute;stimos, contas a pagar e adiantamentos entre empresas do grupo identificados nos balan&ccedil;os &bull; R$ mil</div>
+
+<div class="alert alert-o"><strong>Volume relevante de opera&ccedil;&otilde;es entre empresas e s&oacute;cios:</strong> A leitura dos balan&ccedil;os evidencia volume expressivo de opera&ccedil;&otilde;es intercompanhia. A formaliza&ccedil;&atilde;o contratual, a rastreabilidade documental e o tratamento cont&aacute;bil consistente s&atilde;o pontos sens&iacute;veis de governan&ccedil;a, com implica&ccedil;&otilde;es fiscais e societ&aacute;rias. Devem ser revisados em conjunto com profissional habilitado.</div>
+
+<table class="dt" id="tab-interco">
+<thead><tr>
+<th>Tipo</th>
+<th style="text-align:left;">Origem</th>
+<th style="text-align:left;">Destino</th>
+<th>Valor (R$ mil)</th>
+</tr></thead>
+<tbody></tbody>
+</table>
+</section>
+
+<!-- ===================== SLIDE 9 - PONTOS DE ATENÇÃO ===================== -->
+<section class="slide" id="s9">
+<div class="st">Pontos de aten&ccedil;&atilde;o e leituras-chave</div>
+<div class="ss">Aspectos relevantes identificados, classificados por natureza, para subsidiar a&ccedil;&otilde;es estruturantes</div>
+
+<div class="g2" id="findings-grid"></div>
+
+<div class="pnl" style="margin-top:14px;">
+<div class="pnl-t">Converg&ecirc;ncia com o diagn&oacute;stico de governan&ccedil;a (Bloco 05)</div>
+<p style="font-size:12px;line-height:1.7;color:var(--apo);">As constata&ccedil;&otilde;es do diagn&oacute;stico de governan&ccedil;a elaborado pela Apter, particularmente no <strong style="color:var(--dark);">Bloco 05 &middot; Gest&atilde;o Econ&ocirc;mico-Financeira</strong>, encontram ader&ecirc;ncia direta nos n&uacute;meros de 2025: aus&ecirc;ncia de planejamento or&ccedil;ament&aacute;rio estruturado, falta de vis&atilde;o consolidada de margem por contrato e n&atilde;o-acompanhamento peri&oacute;dico de indicadores econ&ocirc;mico-financeiros se materializam na compress&atilde;o da margem do carro-chefe, na aus&ecirc;ncia de integra&ccedil;&atilde;o entre Datamace e Gesouper, no volume relevante de intercompanhia, em empresas estruturalmente deficit&aacute;rias e na <strong style="color:var(--dark);">indisponibilidade de demonstrativo de custo por contrato</strong>, evidenciada pelas colunas em branco da tabela de clientes.</p>
+<p style="font-size:11px;line-height:1.6;color:var(--apo-l);font-style:italic;margin-top:10px;">Material de apoio interno, sujeito a revis&atilde;o pelo profissional respons&aacute;vel da Apter antes de qualquer uso externo. As conclus&otilde;es devem ser validadas com o cliente e com a contabilidade respons&aacute;vel pela escritura&ccedil;&atilde;o das empresas do grupo.</p>
+</div>
+</section>
+
+</div>
+
+<script>
+const TOTAL=9;let cur=1;const charts={};
+function destroyChart(id){if(charts[id]){charts[id].destroy();delete charts[id];}}
+function show(n){document.querySelectorAll('.slide').forEach(s=>s.classList.remove('active'));const s=document.getElementById('s'+n);if(s){s.classList.add('active');cur=n;document.getElementById('cnt').textContent=n+'/'+TOTAL;document.querySelectorAll('.sidebar a').forEach((a,i)=>{a.classList.toggle('active',i===n-1);});renderSlide(n);window.scrollTo({top:0,behavior:'smooth'});}}
+function next(){if(cur<TOTAL)show(cur+1);}
+function prev(){if(cur>1)show(cur-1);}
+function go(n){show(n);toggleMenu();}
+function toggleMenu(){document.getElementById('sidebar').classList.toggle('open');document.getElementById('overlay').classList.toggle('show');}
+function fmt(v){if(v==null)return '-';return v.toLocaleString('pt-BR',{minimumFractionDigits:0,maximumFractionDigits:0});}
+function fmt1(v){if(v==null)return '-';return v.toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1});}
+function pct(v){if(v==null)return '-';return v.toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})+'%';}
+
+const COL={pri:'#741e22',pri_l:'#944048',sec:'#e69736',sec_l:'#edb56a',apo:'#58585b',apo_l:'#7a7a7d',green:'#1a7a3a',danger:'#c41e2a',gray:'#d4d4d4'};
+const PALETA=[COL.pri,COL.sec,COL.green,COL.pri_l,COL.sec_l,COL.apo,COL.apo_l,'#5a8c66'];
+
+Chart.defaults.font.family="'Roboto',sans-serif";
+Chart.defaults.font.size=11;
+Chart.defaults.color=COL.apo;
+Chart.defaults.plugins.legend.labels.boxWidth=10;
+Chart.defaults.plugins.legend.labels.usePointStyle=true;
+Chart.defaults.plugins.tooltip.backgroundColor=COL.pri;
+Chart.defaults.plugins.tooltip.padding=10;
+Chart.defaults.plugins.tooltip.cornerRadius=6;
+
+const empresas=[
+{id:'vigilancia',nome:'Berbel Vigil\u00e2ncia',razao:'Berbel Vigil\u00e2ncia e Seguran\u00e7a Patrimonial Ltda',cnpj:'03.178.919/0001-68',atividade:'Vigil\u00e2ncia patrimonial',receitaBruta:33875.6,impostos:-2421.2,receitaLiq:31454.4,csp:-28318.5,lucroBruto:3135.9,despPessoal:-333.9,despGerais:-2567.9,despFin:-28.6,receitaFin:124.0,outrasDesp:-54.9,outrasRec:28.8,resultadoOp:303.3,irpjCsll:-205.2,resultadoLiq:98.1,receitaLiq2024:28437.3,resultadoLiq2024:1067.1,status:'atencao'},
+{id:'portaria',nome:'Berbel Serv. Portaria',razao:'Berbel Servi\u00e7os de Portaria Ltda',cnpj:'08.185.739/0001-27',atividade:'Servi\u00e7os de portaria',receitaBruta:20547.8,impostos:-2780.7,receitaLiq:17767.0,csp:-15255.3,lucroBruto:2511.8,despPessoal:-136.0,despGerais:-1271.1,despFin:-32.3,receitaFin:103.1,outrasDesp:-19.2,outrasRec:102.5,resultadoOp:1211.4,irpjCsll:-385.1,resultadoLiq:826.3,receitaLiq2024:15360.1,resultadoLiq2024:760.2,status:'positivo'},
+{id:'centro',nome:'Centro de Forma\u00e7\u00e3o',razao:'Berbel Centro de Forma\u00e7\u00e3o e Treinamento',cnpj:'10.189.259/0001-86',atividade:'Treinamento em seguran\u00e7a',receitaBruta:561.8,impostos:-35.0,receitaLiq:526.9,csp:-186.9,lucroBruto:339.9,despPessoal:-10.9,despGerais:-138.5,despFin:-0.2,receitaFin:0,outrasDesp:-1.6,outrasRec:0,resultadoOp:184.8,irpjCsll:-49.1,resultadoLiq:135.7,status:'positivo',nota:'Valores referem-se ao 2\u00ba semestre de 2025; resultado acumulado anual no balan\u00e7o: R$ 401,1 mil'},
+{id:'solucoes',nome:'Berbel Solu\u00e7\u00f5es',razao:'Berbel Solu\u00e7\u00f5es em Alarme Ltda',cnpj:'17.298.307/0001-13',atividade:'Solu\u00e7\u00f5es em alarme',receitaBruta:348.4,impostos:-43.8,receitaLiq:304.6,csp:-249.1,lucroBruto:55.5,despPessoal:0,despGerais:-56.4,despFin:-0.4,receitaFin:0,outrasDesp:-8.6,outrasRec:0,resultadoOp:-9.9,irpjCsll:0,resultadoLiq:-9.9,status:'atencao',nota:'Preju\u00edzo no semestre. Preju\u00edzos acumulados: R$ 493,1 mil. Empr\u00e9stimos intercompanhia significativos.'},
+{id:'gs',nome:'GS Empreendimentos',razao:'GS Empreendimentos Imobili\u00e1rios Ltda',cnpj:'18.466.990/0001-13',atividade:'Imobili\u00e1ria',receitaBruta:555.7,impostos:-20.3,receitaLiq:535.4,csp:0,lucroBruto:535.4,despPessoal:-22.4,despGerais:-328.1,despFin:-0.1,receitaFin:0.6,outrasDesp:-153.0,outrasRec:0,resultadoOp:32.5,irpjCsll:-42.8,resultadoLiq:-10.3,receitaLiq2024:737.3,resultadoLiq2024:211.1,status:'atencao',nota:'<strong>Aten\u00e7\u00e3o:</strong> a Demonstra\u00e7\u00e3o do Resultado apresentada n\u00e3o cont\u00e9m a linha de Custos (CSP/CMV) preenchida; o Lucro Bruto coincide com a Receita L\u00edquida. A aus\u00eancia de custos diretos distorce a leitura de margem bruta e merece valida\u00e7\u00e3o pela contabilidade. Revers\u00e3o de lucro para preju\u00edzo: faturamento caiu 27% no ano.'},
+{id:'bunker',nome:'Bunker Com\u00e9rcio',razao:'Bunker Com\u00e9rcio de Nacionais e Importados Ltda',cnpj:'30.892.691/0001-46',atividade:'Com\u00e9rcio',receitaBruta:325.8,impostos:-26.6,receitaLiq:299.2,csp:-164.1,lucroBruto:135.1,despPessoal:0,despGerais:-109.2,despFin:-16.0,receitaFin:0,outrasDesp:0,outrasRec:0.2,resultadoOp:10.1,irpjCsll:0,resultadoLiq:10.1,status:'observacao',nota:'Valores do 2\u00ba semestre 2025. Lucro acumulado anual no balan\u00e7o: R$ 117,2 mil.'},
+{id:'clube',nome:'Clube de Tiro Bunker',razao:'Clube de Tiro Bunker',cnpj:'30.968.528/0001-10',atividade:'Clube de tiro',receitaBruta:237.1,impostos:0,receitaLiq:237.1,csp:-42.2,lucroBruto:194.9,despPessoal:0,despGerais:-92.5,despFin:-5.5,receitaFin:0,outrasDesp:-11.2,outrasRec:0,resultadoOp:85.8,irpjCsll:0,resultadoLiq:85.8,status:'positivo',nota:'Valores do 2\u00ba semestre 2025. Lucro acumulado anual: R$ 131,2 mil.'},
+{id:'lunna',nome:'Maria Lunna Eventos',razao:'Maria Lunna Eventos e Sonhos Ltda EPP',cnpj:'31.777.706/0001-98',atividade:'Eventos e loca\u00e7\u00e3o',receitaBruta:699.1,impostos:-19.4,receitaLiq:679.7,csp:0,lucroBruto:679.7,despPessoal:-66.1,despGerais:-207.6,despFin:-1.2,receitaFin:11.0,outrasDesp:-10.7,outrasRec:0,resultadoOp:405.1,irpjCsll:-43.4,resultadoLiq:361.7,receitaLiq2024:631.4,resultadoLiq2024:266.7,status:'positivo',nota:'<strong>Aten\u00e7\u00e3o:</strong> a Demonstra\u00e7\u00e3o do Resultado apresentada n\u00e3o cont\u00e9m a linha de Custos (CSP/CMV) preenchida; o Lucro Bruto coincide com a Receita L\u00edquida. A aus\u00eancia de custos diretos distorce a leitura de margem bruta e merece valida\u00e7\u00e3o pela contabilidade.'}
+];
+
+const meses=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set'];
+// Faturamento mensal jan-set/2025 - fonte: Apura\u00e7\u00e3o de Resultados 2025 (Receita L\u00edquida)
+const fatVig=[2303.8,2289.3,2268.5,2250.4,2267.6,2222.0,2259.6,2287.5,2271.6];
+const fatPort=[1357.0,1389.6,1387.9,1376.4,1382.7,1418.5,1391.9,1411.1,1356.8];
+const fatGS=[45.1,44.7,60.1,39.0,39.0,46.1,62.0,39.0,44.4];
+const fatLunna=[28.9,69.8,71.2,31.1,34.7,50.5,26.6,69.9,54.5];
+
+const todosClientes=[
+{cliente:'VILA REAL',qtd:1,valor:679.1},
+{cliente:'PORTAL DE ITU',qtd:2,valor:352.1},
+{cliente:'IBITI ROYAL',qtd:2,valor:315.0},
+{cliente:'SOROCABA REFRESCOS',qtd:4,valor:271.4},
+{cliente:'VILA DOS INGLESES',qtd:2,valor:245.1},
+{cliente:'CLARA RESORTS',qtd:2,valor:222.8},
+{cliente:'VILLAGIO MILANO',qtd:3,valor:209.1},
+{cliente:'218 - IBITI RESERVA',qtd:2,valor:190.6},
+{cliente:'TERRAS DE S\u00c3O FRANCISCO',qtd:2,valor:161.7},
+{cliente:'GIVERNY',qtd:2,valor:156.7},
+{cliente:'ANGELO VIAL',qtd:2,valor:153.2},
+{cliente:'UNICO CAMPOLIM',qtd:1,valor:142.0},
+{cliente:'METROPOLITANO',qtd:2,valor:120.9},
+{cliente:'VILLAGE DA SERRA',qtd:2,valor:116.1},
+{cliente:'VILLA DO BOSQUE',qtd:2,valor:112.8},
+{cliente:'SAINT CHARBEL',qtd:2,valor:111.3},
+{cliente:'PARQUE ESPLANADA',qtd:2,valor:102.1},
+{cliente:'TERRAS S\u00c3O LUCAS',qtd:2,valor:101.6},
+{cliente:'ALPHA CLUB RESIDENCIAL',qtd:1,valor:99.6},
+{cliente:'LAPONIA ITU',qtd:2,valor:89.7},
+{cliente:'ALTA PERFORMANCE',qtd:2,valor:86.7},
+{cliente:'RESIDENCIAL MONT ROYAL',qtd:1,valor:80.3},
+{cliente:'VITAFOR',qtd:1,valor:78.8},
+{cliente:'DIALCOOL',qtd:1,valor:74.0},
+{cliente:'VILLAGIO WANEL',qtd:2,valor:73.7},
+{cliente:'HSA (SYSTEMAC)',qtd:2,valor:73.3},
+{cliente:'NAL DO BRASIL',qtd:2,valor:73.2},
+{cliente:'ALFA INSTRUMENTOS',qtd:1,valor:72.4},
+{cliente:'VILLAGGIO DI CAPRI',qtd:1,valor:57.8},
+{cliente:'LAPONIA OURINHOS',qtd:2,valor:57.0},
+{cliente:'LIDER TAXI A\u00c9REO',qtd:2,valor:56.5},
+{cliente:'ILLIMITE',qtd:1,valor:55.7},
+{cliente:'INFINITA CAMPOLIM',qtd:2,valor:48.5},
+{cliente:'MERCAD\u00c3O CAMPOLIM',qtd:1,valor:45.8},
+{cliente:'INPET PORTO FELIZ',qtd:1,valor:40.8},
+{cliente:'VITRINE ESPLANADA',qtd:2,valor:37.9},
+{cliente:'HOSS',qtd:2,valor:37.7},
+{cliente:'START OFFICE',qtd:2,valor:35.6},
+{cliente:'GRIMALDI',qtd:1,valor:33.4},
+{cliente:'INTERATIVA',qtd:1,valor:32.4},
+{cliente:'TT STEEL',qtd:1,valor:32.3},
+{cliente:'VUTEQ',qtd:1,valor:32.2},
+{cliente:'CENTER PLAZA',qtd:1,valor:31.8},
+{cliente:'MORADAS S\u00c3O LUIZ',qtd:1,valor:29.9},
+{cliente:'BOSQUE S\u00c3O BENTO I',qtd:1,valor:28.5},
+{cliente:'INPET ITU',qtd:1,valor:28.4},
+{cliente:'MODELA\u00c7\u00c3O SOROCABANA',qtd:1,valor:14.6},
+{cliente:'COL\u00c9GIO SER (CAMPOLIM)',qtd:1,valor:12.5},
+{cliente:'COL\u00c9GIO SER (CRIAN\u00c7A)',qtd:1,valor:11.4},
+{cliente:'COL\u00c9GIO SER (BOA VISTA)',qtd:1,valor:11.4}
+];
+
+const faixasContrato=[
+{faixa:'At\u00e9 R$ 25k',qtd:16,valor:273},
+{faixa:'R$ 25k-50k',qtd:32,valor:1126},
+{faixa:'R$ 50k-100k',qtd:19,valor:1368},
+{faixa:'R$ 100k-200k',qtd:10,valor:1425},
+{faixa:'R$ 200k-500k',qtd:2,valor:466},
+{faixa:'R$ 500k-1M',qtd:1,valor:679}
+];
+
+const cargosTop=[
+{cargo:'Vigilante patrimonial',qtd:94},
+{cargo:'Controlador de acesso',qtd:81},
+{cargo:'Vigia',qtd:21},
+{cargo:'Aux. serv. gerais',qtd:12},
+{cargo:'Aux. monit. eletr\u00f4nico',qtd:12},
+{cargo:'Inspetor de seguran\u00e7a',qtd:6},
+{cargo:'Assist. adm. jr.',qtd:5},
+{cargo:'Aux. manuten\u00e7\u00e3o',qtd:5}
+];
+
+const turnos=[{turno:'Diurno',qtd:177},{turno:'Noturno',qtd:96},{turno:'Misto',qtd:6}];
+
+const intercos=[
+{tipo:'Empr\u00e9stimo concedido',from:'Berbel Vigil\u00e2ncia',to:'Berbel Solu\u00e7\u00f5es',amount:297.1},
+{tipo:'Empr\u00e9stimo concedido',from:'Berbel Servi\u00e7os Portaria',to:'Berbel Solu\u00e7\u00f5es',amount:50.0},
+{tipo:'Empr\u00e9stimo concedido',from:'Berbel Servi\u00e7os Portaria',to:'Clube de Tiro Bunker',amount:37.5},
+{tipo:'Empr\u00e9stimo a terceiros',from:'Berbel Centro Forma\u00e7\u00e3o',to:'GS Empreendimentos',amount:427.4},
+{tipo:'Conta a pagar',from:'Berbel Servi\u00e7os Portaria',to:'Bunker (a pagar)',amount:519.0},
+{tipo:'Conta a pagar',from:'Berbel Vigil\u00e2ncia',to:'Bunker (a pagar)',amount:358.8},
+{tipo:'Adiantamento de s\u00f3cios',from:'S\u00f3cios',to:'Berbel Centro Forma\u00e7\u00e3o',amount:1037.9},
+{tipo:'Adiantamento de s\u00f3cios',from:'S\u00f3cios',to:'Bunker',amount:340.3},
+{tipo:'Adiantamento de s\u00f3cios',from:'S\u00f3cios',to:'Berbel Solu\u00e7\u00f5es',amount:146.5}
+];
+
+const findings=[
+{type:'atencao',tag:'Aten\u00e7\u00e3o \u00b7 Margem',title:'Compress\u00e3o acentuada da margem da Berbel Vigil\u00e2ncia',text:'Apesar do crescimento de 10,6% na receita, o resultado l\u00edquido caiu 91% (de R$ 1.067 mil em 2024 para R$ 98 mil em 2025), reflexo de aumento de 39,5% nas despesas gerais e press\u00e3o sobre o custo dos servi\u00e7os prestados.',num:'-91%'},
+{type:'atencao',tag:'Aten\u00e7\u00e3o \u00b7 Resultado',title:'Revers\u00e3o de lucro em GS Empreendimentos',text:'A empresa apresentou preju\u00edzo de R$ 10,3 mil em 2025, frente a lucro de R$ 211,1 mil em 2024. Faturamento caiu 27% no ano e o peso da deprecia\u00e7\u00e3o consome o resultado operacional.',num:'-R$ 221 mil'},
+{type:'atencao',tag:'Aten\u00e7\u00e3o \u00b7 Estrutura',title:'Berbel Solu\u00e7\u00f5es em preju\u00edzo recorrente',text:'Preju\u00edzo no semestre e preju\u00edzos acumulados de R$ 493 mil. A empresa opera com forte depend\u00eancia de empr\u00e9stimos intercompanhia e adiantamentos de s\u00f3cios, sem evid\u00eancia de plano formal de recupera\u00e7\u00e3o.',num:'-R$ 493 mil'},
+{type:'atencao',tag:'Aten\u00e7\u00e3o \u00b7 Cadastro',title:'Berbel Vigil\u00e2ncia aparece como cliente no relat\u00f3rio de contratos',text:'Contrato de R$ 919 mil/m\u00eas com 123 efetivos alocados tem a pr\u00f3pria Berbel Vigil\u00e2ncia como cliente. Causa-raiz a apurar com a opera\u00e7\u00e3o e contabilidade: pode ser cadastro incorreto, opera\u00e7\u00e3o intercompanhia n\u00e3o-formalizada ou estrutura interna lan\u00e7ada como contrato.',num:'A apurar'},
+{type:'atencao',tag:'Aten\u00e7\u00e3o \u00b7 Custos',title:'Aus\u00eancia de demonstrativo de custo por contrato',text:'O grupo n\u00e3o disp\u00f5e de estrutura de custeio por contrato, impedindo apura\u00e7\u00e3o objetiva de margem bruta contratual. As colunas de CSP e Margem Bruta da tabela de clientes est\u00e3o em branco por essa raz\u00e3o, em linha com o Bloco 05 do diagn\u00f3stico.',num:'Lacuna'},
+{type:'observacao',tag:'Observa\u00e7\u00e3o \u00b7 Intercompanhia',title:'Volume relevante de opera\u00e7\u00f5es entre empresas e s\u00f3cios',text:'Empr\u00e9stimos e contas a pagar somam montante expressivo entre as empresas, com destaque para R$ 519 mil de Bunker a pagar \u00e0 Portaria e R$ 427 mil de empr\u00e9stimo da Centro de Forma\u00e7\u00e3o \u00e0 GS. A formaliza\u00e7\u00e3o desses fluxos \u00e9 ponto sens\u00edvel de governan\u00e7a.',num:'> R$ 1,3 mi'},
+{type:'positivo',tag:'Positivo \u00b7 Crescimento',title:'Berbel Portaria sustenta crescimento e rentabilidade',text:'Receita cresceu 15,9% em 2025, com resultado l\u00edquido de R$ 826 mil, ante R$ 760 mil em 2024. Margem l\u00edquida est\u00e1vel em 4,7%, sinalizando consist\u00eancia operacional na frente de portaria.',num:'+8,7%'},
+{type:'positivo',tag:'Positivo \u00b7 Margem',title:'Maria Lunna com forte expans\u00e3o de margem',text:'Resultado l\u00edquido saltou de R$ 267 mil para R$ 362 mil (+35,6%), com margem l\u00edquida atingindo 53%. A alavancagem operacional gerou ganho relevante de rentabilidade.',num:'+35,6%'},
+{type:'neutro',tag:'Concentra\u00e7\u00e3o',title:'Receita altamente concentrada em duas empresas',text:'Berbel Vigil\u00e2ncia e Berbel Portaria respondem juntas por 95% da receita l\u00edquida consolidada do grupo. Eventos adversos relevantes em qualquer das duas t\u00eam impacto material no consolidado.',num:'95%'},
+{type:'neutro',tag:'Concentra\u00e7\u00e3o \u00b7 Carteira',title:'Top 10 clientes representam 52,5% da carteira',text:'Mesmo excluindo o registro intercompanhia, os 10 maiores clientes concentram metade do valor mensal contratado. Top 20 clientes (40% da base) representam 74,1% da receita contratada.',num:'52,5%'}
+];
+
+function renderEmpresasTable(){
+  const tbody=document.querySelector('#tab-empresas tbody');
+  const sorted=[...empresas].sort((a,b)=>b.receitaLiq-a.receitaLiq);
+  tbody.innerHTML='';
+  let totalRL=0,totalLB=0,totalRliq=0;
+  sorted.forEach(e=>{
+    totalRL+=e.receitaLiq;totalLB+=e.lucroBruto;totalRliq+=e.resultadoLiq;
+    const margemB=(e.lucroBruto*100/e.receitaLiq);
+    const margemL=(e.resultadoLiq*100/e.receitaLiq);
+    const statusMap={positivo:{cls:'bg-g',txt:'Positivo'},atencao:{cls:'bg-r',txt:'Aten\u00e7\u00e3o'},observacao:{cls:'bg-o',txt:'Observa\u00e7\u00e3o'}};
+    const st=statusMap[e.status];
+    const tr=document.createElement('tr');
+    tr.style.cursor='pointer';
+    tr.onclick=()=>showDre(e.id,tr);
+    tr.innerHTML='<td>'+e.nome+'</td><td style="text-align:left;color:var(--apo-l);">'+e.atividade+'</td><td>'+fmt(e.receitaLiq)+'</td><td>'+fmt(e.lucroBruto)+'</td><td>'+pct(margemB)+'</td><td class="'+(e.resultadoLiq<0?'neg-c':'')+'" style="font-weight:'+(e.resultadoLiq<0?'700':'400')+';">'+fmt1(e.resultadoLiq)+'</td><td class="'+(margemL<0?'neg-c':margemL<5?'':'pos-c')+'">'+pct(margemL)+'</td><td style="text-align:center;"><span class="badge '+st.cls+'">'+st.txt+'</span></td>';
+    tbody.appendChild(tr);
+  });
+  const trTot=document.createElement('tr');
+  trTot.className='tr-tot';
+  const margemBT=(totalLB*100/totalRL);
+  const margemLT=(totalRliq*100/totalRL);
+  trTot.innerHTML='<td>TOTAL CONSOLIDADO</td><td style="text-align:left;"></td><td>'+fmt(totalRL)+'</td><td>'+fmt(totalLB)+'</td><td>'+pct(margemBT)+'</td><td>'+fmt1(totalRliq)+'</td><td>'+pct(margemLT)+'</td><td></td>';
+  tbody.appendChild(trTot);
+}
+
+function showDre(id,row){
+  const e=empresas.find(x=>x.id===id);
+  if(!e)return;
+  document.querySelectorAll('#tab-empresas tbody tr').forEach(r=>r.style.background='');
+  row.style.background='var(--sec-10)';
+  const d=document.getElementById('dre-detail');
+  const c=document.getElementById('dre-content');
+  c.innerHTML='<div class="pnl-t">'+e.razao+' \u00b7 CNPJ '+e.cnpj+'</div><div class="g2"><table class="dt" style="box-shadow:none;font-size:11px;"><tbody><tr><td>Receita bruta</td><td>'+fmt1(e.receitaBruta)+'</td></tr><tr><td>(-) Impostos</td><td class="neg-c">'+fmt1(e.impostos)+'</td></tr><tr class="tr-sub"><td>Receita l\u00edquida</td><td>'+fmt1(e.receitaLiq)+'</td></tr><tr><td>(-) Custo (CSP/CMV)</td><td class="neg-c">'+fmt1(e.csp)+'</td></tr><tr class="tr-tot"><td>Lucro bruto</td><td>'+fmt1(e.lucroBruto)+'</td></tr></tbody></table><table class="dt" style="box-shadow:none;font-size:11px;"><tbody><tr><td>(-) Despesas com pessoal</td><td class="neg-c">'+fmt1(e.despPessoal)+'</td></tr><tr><td>(-) Despesas gerais</td><td class="neg-c">'+fmt1(e.despGerais)+'</td></tr><tr><td>(\u00b1) Outras desp./rec.</td><td>'+fmt1((e.outrasDesp||0)+(e.outrasRec||0))+'</td></tr><tr><td>(\u00b1) Result. financeiro</td><td>'+fmt1((e.despFin||0)+(e.receitaFin||0))+'</td></tr><tr class="tr-sub"><td>Resultado operacional</td><td>'+fmt1(e.resultadoOp)+'</td></tr><tr><td>(-) IRPJ + CSLL</td><td class="neg-c">'+fmt1(e.irpjCsll)+'</td></tr><tr class="tr-tot"><td>Resultado l\u00edquido</td><td class="'+(e.resultadoLiq<0?'neg-c':'pos-c')+'">'+fmt1(e.resultadoLiq)+'</td></tr></tbody></table></div>'+(e.nota?'<div class="alert alert-o" style="margin-top:8px;font-size:11px;"><strong>Observa\u00e7\u00e3o:</strong> '+e.nota+'</div>':'')+'<div style="font-size:10px;color:var(--apo-l);margin-top:6px;">Valores em R$ mil. Fonte: balancetes, balan\u00e7os e DRE 2025.</div>';
+  d.style.display='block';
+  d.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+function renderClientesTable(){
+  const tbody=document.querySelector('#tab-clientes tbody');
+  const total=todosClientes.reduce((s,c)=>s+c.valor,0);
+  let cum=0;
+  let html='';
+  todosClientes.forEach((c,i)=>{
+    cum+=c.valor;
+    const p=c.valor*100/total;
+    const cumP=cum*100/total;
+    html+='<tr><td style="color:var(--apo-l);font-weight:400;">'+(i+1)+'</td><td>'+c.cliente+'</td><td>'+c.qtd+'</td><td>'+fmt1(c.valor)+'</td><td class="empty">n/d</td><td class="empty">n/d</td><td>'+pct(p)+'</td><td style="color:var(--apo-l);">'+pct(cumP)+'</td></tr>';
+  });
+  html+='<tr class="tr-tot"><td></td><td>TOTAL (50 clientes)</td><td>80</td><td>'+fmt1(total)+'</td><td class="empty">n/d</td><td class="empty">n/d</td><td>100,0%</td><td>-</td></tr>';
+  tbody.innerHTML=html;
+}
+
+function renderInterco(){
+  const tbody=document.querySelector('#tab-interco tbody');
+  let html='';
+  intercos.forEach(i=>{html+='<tr><td>'+i.tipo+'</td><td style="text-align:left;">'+i.from+'</td><td style="text-align:left;">'+i.to+'</td><td>'+fmt1(i.amount)+'</td></tr>';});
+  const total=intercos.reduce((s,i)=>s+i.amount,0);
+  html+='<tr class="tr-tot"><td>TOTAL</td><td style="text-align:left;"></td><td style="text-align:left;"></td><td>'+fmt1(total)+'</td></tr>';
+  tbody.innerHTML=html;
+}
+
+function renderFindings(){
+  const wrap=document.getElementById('findings-grid');
+  wrap.innerHTML=findings.map(f=>'<div class="finding '+f.type+'"><span class="ftag">'+f.tag+'</span><h4>'+f.title+'</h4><p>'+f.text+'</p><div class="fnum">'+f.num+'</div></div>').join('');
+}
+
+function renderS2(){
+  const sorted=[...empresas].sort((a,b)=>b.receitaLiq-a.receitaLiq);
+  destroyChart('ch-receita');
+  const ctx=document.getElementById('ch-receita');
+  if(ctx){
+    charts['ch-receita']=new Chart(ctx,{type:'bar',data:{labels:sorted.map(e=>e.nome),datasets:[{label:'Rec. L\u00edquida',data:sorted.map(e=>e.receitaLiq),backgroundColor:sorted.map((e,i)=>PALETA[i%PALETA.length]),borderRadius:3}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},title:{display:true,text:'Composi\u00e7\u00e3o da receita por empresa (R$ mil)',font:{size:13,weight:700},color:COL.pri}},scales:{x:{grid:{color:'#f0f0f0'},ticks:{callback:v=>fmt(v)}},y:{grid:{display:false},ticks:{font:{size:10}}}}}});
+  }
+  destroyChart('ch-donut');
+  const ctx2=document.getElementById('ch-donut');
+  if(ctx2){
+    charts['ch-donut']=new Chart(ctx2,{type:'doughnut',data:{labels:sorted.map(e=>e.nome),datasets:[{data:sorted.map(e=>e.receitaLiq),backgroundColor:sorted.map((e,i)=>PALETA[i%PALETA.length]),borderWidth:2,borderColor:'#fff'}]},options:{responsive:true,maintainAspectRatio:false,cutout:'60%',plugins:{legend:{position:'right',labels:{font:{size:10},boxWidth:8,padding:6}},title:{display:true,text:'Concentra\u00e7\u00e3o \u00b7 95% em Vig + Portaria',font:{size:13,weight:700},color:COL.pri},tooltip:{callbacks:{label:c=>{const tot=sorted.reduce((s,e)=>s+e.receitaLiq,0);return c.label+': '+(c.parsed*100/tot).toFixed(1)+'% (R$ '+fmt(c.parsed)+' mil)';}}}}}});
+  }
+}
+
+function renderS4(){
+  const cfgs=[
+    {id:'ch-vig-mes',data:fatVig,col:COL.pri},
+    {id:'ch-port-mes',data:fatPort,col:COL.sec},
+    {id:'ch-gs-mes',data:fatGS,col:COL.green},
+    {id:'ch-lunna-mes',data:fatLunna,col:COL.pri_l}
+  ];
+  cfgs.forEach(cfg=>{
+    destroyChart(cfg.id);
+    const ctx=document.getElementById(cfg.id);
+    if(!ctx)return;
+    const minV=Math.min(...cfg.data);
+    const maxV=Math.max(...cfg.data);
+    const range=maxV-minV;
+    const padding=Math.max(range*0.25,maxV*0.02);
+    charts[cfg.id]=new Chart(ctx,{type:'line',data:{labels:meses,datasets:[{label:'R$ mil',data:cfg.data,borderColor:cfg.col,backgroundColor:cfg.col+'22',fill:true,tension:.3,pointRadius:4,pointHoverRadius:6,pointBackgroundColor:'#fff',pointBorderColor:cfg.col,pointBorderWidth:2,borderWidth:2.5,datalabels:{display:true,color:cfg.col,anchor:'end',align:'top',offset:6,font:{size:9,weight:700},formatter:v=>fmt1(v)}}]},options:{responsive:true,maintainAspectRatio:false,layout:{padding:{top:25}},plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>'R$ '+fmt1(c.parsed.y)+' mil'}}},scales:{x:{grid:{display:false},ticks:{font:{size:10}}},y:{beginAtZero:false,suggestedMin:minV-padding,suggestedMax:maxV+padding,grid:{color:'#f0f0f0'},ticks:{callback:v=>fmt(v),font:{size:10}}}}}});
+  });
+}
+
+function renderS5(){
+  const top15=todosClientes.slice(0,15);
+  destroyChart('ch-top-cli');
+  const c1=document.getElementById('ch-top-cli');
+  if(c1){
+    charts['ch-top-cli']=new Chart(c1,{type:'bar',data:{labels:top15.map(c=>c.cliente),datasets:[{label:'R$ mil/m\u00eas',data:top15.map(c=>c.valor),backgroundColor:top15.map((c,i)=>i<5?COL.pri:i<10?COL.sec:COL.apo_l),borderRadius:3}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>'R$ '+fmt1(c.parsed.x)+' mil/m\u00eas \u00b7 '+top15[c.dataIndex].qtd+' contrato(s)'}}},scales:{x:{grid:{color:'#f0f0f0'},ticks:{callback:v=>fmt(v)}},y:{grid:{display:false},ticks:{font:{size:9}}}}}});
+  }
+  destroyChart('ch-faixas');
+  const c2=document.getElementById('ch-faixas');
+  if(c2){
+    charts['ch-faixas']=new Chart(c2,{type:'bar',data:{labels:faixasContrato.map(f=>f.faixa),datasets:[{label:'Qtd. contratos',data:faixasContrato.map(f=>f.qtd),backgroundColor:COL.sec,yAxisID:'y',borderRadius:2},{label:'Valor (R$ mil)',data:faixasContrato.map(f=>f.valor),backgroundColor:COL.pri,yAxisID:'y1',borderRadius:2}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{size:10}}}},scales:{x:{grid:{display:false},ticks:{font:{size:9}}},y:{position:'left',grid:{color:'#f0f0f0'},title:{display:true,text:'Contratos',font:{size:9}}},y1:{position:'right',grid:{display:false},ticks:{callback:v=>fmt(v)},title:{display:true,text:'R$ mil',font:{size:9}}}}}});
+  }
+  destroyChart('ch-cargos');
+  const c4=document.getElementById('ch-cargos');
+  if(c4){
+    charts['ch-cargos']=new Chart(c4,{type:'bar',data:{labels:cargosTop.map(c=>c.cargo),datasets:[{label:'Aloca\u00e7\u00f5es',data:cargosTop.map(c=>c.qtd),backgroundColor:cargosTop.map((c,i)=>i<2?COL.pri:COL.sec_l),borderRadius:3}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{color:'#f0f0f0'}},y:{grid:{display:false},ticks:{font:{size:10}}}}}});
+  }
+  destroyChart('ch-turnos');
+  const c5=document.getElementById('ch-turnos');
+  if(c5){
+    charts['ch-turnos']=new Chart(c5,{type:'doughnut',data:{labels:turnos.map(t=>t.turno),datasets:[{data:turnos.map(t=>t.qtd),backgroundColor:[COL.sec,COL.pri,COL.apo_l],borderWidth:2,borderColor:'#fff'}]},options:{responsive:true,maintainAspectRatio:false,cutout:'55%',plugins:{legend:{position:'bottom',labels:{font:{size:11},padding:10}},tooltip:{callbacks:{label:c=>{const tot=turnos.reduce((s,t)=>s+t.qtd,0);return c.label+': '+c.parsed+' ('+(c.parsed*100/tot).toFixed(1)+'%)';}}}}}});
+  }
+}
+
+function renderS7(){
+  const compEmp=empresas.filter(e=>e.receitaLiq2024!=null);
+  destroyChart('ch-comp-rec');
+  const c1=document.getElementById('ch-comp-rec');
+  if(c1){
+    charts['ch-comp-rec']=new Chart(c1,{type:'bar',data:{labels:compEmp.map(e=>e.nome),datasets:[{label:'2024',data:compEmp.map(e=>e.receitaLiq2024),backgroundColor:COL.gray,borderRadius:2},{label:'2025',data:compEmp.map(e=>e.receitaLiq),backgroundColor:COL.pri,borderRadius:2}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{size:10}}},tooltip:{callbacks:{label:c=>c.dataset.label+': R$ '+fmt(c.parsed.y)+' mil'}}},scales:{x:{grid:{display:false},ticks:{font:{size:10}}},y:{grid:{color:'#f0f0f0'},ticks:{callback:v=>fmt(v)}}}}});
+  }
+  destroyChart('ch-comp-luc');
+  const c2=document.getElementById('ch-comp-luc');
+  if(c2){
+    charts['ch-comp-luc']=new Chart(c2,{type:'bar',data:{labels:compEmp.map(e=>e.nome),datasets:[{label:'2024',data:compEmp.map(e=>e.resultadoLiq2024),backgroundColor:COL.gray,borderRadius:2},{label:'2025',data:compEmp.map(e=>e.resultadoLiq),backgroundColor:COL.sec,borderRadius:2}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{size:10}}},tooltip:{callbacks:{label:c=>c.dataset.label+': R$ '+fmt1(c.parsed.y)+' mil'}}},scales:{x:{grid:{display:false},ticks:{font:{size:10}}},y:{grid:{color:'#f0f0f0'},ticks:{callback:v=>fmt(v)}}}}});
+  }
+
+  // Margem Bruta por empresa (sorted por receita liquida)
+  const mbSorted=[...empresas].sort((a,b)=>b.receitaLiq-a.receitaLiq);
+  const mbValores=mbSorted.map(e=>+(e.lucroBruto*100/e.receitaLiq).toFixed(1));
+  const mbCores=mbSorted.map(e=>(e.csp===0?COL.sec_l:COL.pri));
+  destroyChart('ch-mb');
+  const cmb=document.getElementById('ch-mb');
+  if(cmb){
+    charts['ch-mb']=new Chart(cmb,{type:'bar',data:{labels:mbSorted.map(e=>e.nome),datasets:[{label:'Margem Bruta (%)',data:mbValores,backgroundColor:mbCores,borderRadius:3,datalabels:{display:true,color:'#fff',anchor:'center',align:'center',font:{size:10,weight:700},formatter:v=>v.toFixed(1)+'%'}}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>{const e=mbSorted[c.dataIndex];const obs=e.csp===0?' \u00b7 DRE sem custos preenchidos':'';return 'Margem Bruta: '+c.parsed.y.toFixed(1)+'%'+obs;}}}},scales:{x:{grid:{display:false},ticks:{font:{size:10}}},y:{grid:{color:'#f0f0f0'},ticks:{callback:v=>v+'%'},title:{display:true,text:'% Margem Bruta',font:{size:10}}}}}});
+  }
+  const v2024=1067,dRec=3017,dCSP=-3687,dDG=-727,dDP=253,dOutros=175;
+  const points=[];let acc=v2024;
+  points.push({label:'Result. 2024',start:0,end:v2024,color:COL.pri,delta:null});
+  let nx=acc+dRec;
+  points.push({label:'\u0394 Receita L\u00edq.',start:acc,end:nx,color:COL.green,delta:dRec});
+  acc=nx;nx=acc+dCSP;
+  points.push({label:'\u0394 CSP',start:nx,end:acc,color:COL.danger,delta:dCSP});
+  acc=nx;nx=acc+dDG;
+  points.push({label:'\u0394 Desp. gerais',start:nx,end:acc,color:COL.danger,delta:dDG});
+  acc=nx;nx=acc+dDP;
+  points.push({label:'\u0394 Desp. pessoal',start:acc,end:nx,color:COL.green,delta:dDP});
+  acc=nx;nx=acc+dOutros;
+  if(dOutros>=0){points.push({label:'\u0394 Outros (l\u00edq.)',start:acc,end:nx,color:COL.sec,delta:dOutros});}
+  else{points.push({label:'\u0394 Outros (l\u00edq.)',start:nx,end:acc,color:COL.sec,delta:dOutros});}
+  acc=nx;
+  points.push({label:'Result. 2025',start:0,end:98,color:COL.pri,delta:null});
+  destroyChart('ch-water');
+  const c3=document.getElementById('ch-water');
+  if(c3){
+    charts['ch-water']=new Chart(c3,{type:'bar',data:{labels:points.map(p=>p.label),datasets:[{label:'R$ mil',data:points.map(p=>[p.start,p.end]),backgroundColor:points.map(p=>p.color),borderRadius:2}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>{const p=points[c.dataIndex];if(p.delta!=null){const sign=p.delta>=0?'+':'';return 'Varia\u00e7\u00e3o: '+sign+'R$ '+fmt(p.delta)+' mil';}return 'R$ '+fmt(p.end)+' mil';}}}},scales:{x:{grid:{display:false},ticks:{font:{size:9}}},y:{grid:{color:'#f0f0f0'},ticks:{callback:v=>fmt(v)}}}}});
+  }
+}
+
+function renderSlide(n){
+  if(n===2)renderS2();
+  if(n===4)renderS4();
+  if(n===5)renderS5();
+  if(n===7)renderS7();
+}
+
+document.addEventListener('DOMContentLoaded',function(){
+  renderEmpresasTable();
+  renderClientesTable();
+  renderInterco();
+  renderFindings();
+  show(1);
+});
+</script>
+</body>
+</html>
